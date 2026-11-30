@@ -1,0 +1,124 @@
+id = "thridhero.new-ui-buddy"
+name = "New UI Buddy"
+version = "0.2.2"
+description = "Adds classic IDE toolbar actions for Open, Save All, Reload, navigation, Git Pull and Push, build and profiling."
+authors = ["thridhero"]
+license = "MIT"
+homepage = "https://github.com/thridhero/openidea-new-ui-buddy"
+change-notes = "0.2.2 — unified toolbar icon visual sizing and prepared the first community marketplace release."
+categories = ["tools"]
+icon = "icons/plugin.svg"
+engines.openidea = "^1.18"
+wasm = "dist/plugin.wasm"
+
+[capabilities]
+required = ["ide.commands"]
+
+[[contributes.commands]]
+id = "open"
+title = "Open"
+category = "New UI Buddy"
+icon = "icons/open.svg"
+
+[[contributes.commands]]
+id = "save-all"
+title = "Save All"
+category = "New UI Buddy"
+icon = "icons/save.svg"
+when = "projectOpen"
+
+[[contributes.commands]]
+id = "reload-all"
+title = "Reload All from Disk"
+category = "New UI Buddy"
+icon = "icons/reload.svg"
+when = "projectOpen"
+
+[[contributes.commands]]
+id = "back"
+title = "Back"
+category = "New UI Buddy"
+icon = "icons/back.svg"
+when = "projectOpen"
+
+[[contributes.commands]]
+id = "forward"
+title = "Forward"
+category = "New UI Buddy"
+icon = "icons/forward.svg"
+when = "projectOpen"
+
+[[contributes.commands]]
+id = "vcs"
+title = "Version Control"
+category = "New UI Buddy"
+icon = "icons/vcs.svg"
+when = "vcsAvailable"
+
+[[contributes.commands]]
+id = "pull"
+title = "Pull"
+category = "New UI Buddy"
+icon = "icons/pull.svg"
+when = "vcsAvailable"
+
+[[contributes.commands]]
+id = "push"
+title = "Push"
+category = "New UI Buddy"
+icon = "icons/push.svg"
+when = "vcsAvailable"
+
+[[contributes.commands]]
+id = "build"
+title = "Build Project"
+category = "New UI Buddy"
+icon = "icons/build.svg"
+when = "projectOpen"
+
+[[contributes.commands]]
+id = "profile"
+title = "Profile"
+category = "New UI Buddy"
+icon = "icons/profile.svg"
+when = "projectOpen"
+
+[[contributes.menus]]
+menu = "mainToolbar"
+command = "open"
+
+[[contributes.menus]]
+menu = "mainToolbar"
+command = "save-all"
+
+[[contributes.menus]]
+menu = "mainToolbar"
+command = "reload-all"
+
+[[contributes.menus]]
+menu = "mainToolbar"
+command = "back"
+
+[[contributes.menus]]
+menu = "mainToolbar"
+command = "forward"
+
+[[contributes.menus]]
+menu = "mainToolbar"
+command = "vcs"
+
+[[contributes.menus]]
+menu = "mainToolbar"
+command = "pull"
+
+[[contributes.menus]]
+menu = "mainToolbar"
+command = "push"
+
+[[contributes.menus]]
+menu = "mainToolbar"
+command = "build"
+
+[[contributes.menus]]
+menu = "mainToolbar"
+command = "profile"

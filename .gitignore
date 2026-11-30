@@ -1,0 +1,6 @@
+/target/
+/dist/
+*.key
+*.oiplugin
+.idea/
+.vs/
