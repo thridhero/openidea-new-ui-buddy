@@ -6,24 +6,27 @@ beansoft/intellij-newui-buddy. It does not contain source code from that project
 
 Toolbar icons
 -------------
-The ten toolbar SVGs in icons/ are from JetBrains' New UI icon set. Their
-original copyright notices are preserved in each SVG:
+Eight toolbar SVGs in icons/ are from JetBrains' New UI icon set. Their original
+copyright notices are preserved in each SVG:
 
 - open.svg: Copyright 2000-2022 JetBrains s.r.o. and contributors.
 - save.svg: Copyright 2000-2022 JetBrains s.r.o. and contributors.
-- reload.svg: Copyright 2000-2023 JetBrains s.r.o. and contributors.
 - back.svg: Copyright 2000-2021 JetBrains s.r.o. and contributors.
 - forward.svg: Copyright 2000-2021 JetBrains s.r.o. and contributors.
-- vcs.svg: Copyright 2000-2023 JetBrains s.r.o. and contributors.
 - pull.svg: Copyright 2000-2024 JetBrains s.r.o. and contributors.
 - push.svg: Copyright 2000-2024 JetBrains s.r.o. and contributors.
 - build.svg: Copyright 2000-2025 JetBrains s.r.o. and contributors.
 - profile.svg: Copyright 2000-2021 JetBrains s.r.o. and contributors.
 
-The icons were modified only to adjust their SVG viewBox so the artwork has a
-consistent visual size in OpenIDEA's 16px plugin toolbar buttons. They are
-licensed under the Apache License, Version 2.0. The full license text is in
-icons/LICENSE.apache-2.0 and COPYING.
+The JetBrains icons were modified only to adjust their SVG viewBox so the
+artwork has a consistent visual size in OpenIDEA's 16px plugin toolbar buttons.
+They are licensed under the Apache License, Version 2.0. The full license text
+is in icons/LICENSE.apache-2.0 and COPYING.
+
+icons/switch-window.svg is original artwork for this plugin (two opposed
+arrows), licensed under the MIT License like the plugin source. The other SVGs
+without a JetBrains notice — icons/plugin.svg, the plugin's own icon — are
+original artwork as well.
 
 JetBrains does not sponsor, endorse, or maintain this plugin.
 

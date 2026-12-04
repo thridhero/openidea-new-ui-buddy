@@ -1,15 +1,15 @@
 # New UI Buddy for OpenIDEA
 
-Adds ten familiar IDE toolbar actions to OpenIDEA: Open, Save All, Reload All
-from Disk, Back, Forward, Version Control, Git Pull, Git Push, Build Project,
-and Profile. It is an independent implementation inspired by
+Adds nine familiar IDE toolbar actions to OpenIDEA: Open Containing Folder,
+Save All, Back, Forward, Switch Window, Git Pull, Git Push, Build Project, and
+Profile. It is an independent implementation inspired by
 [IntelliJ New UI Buddy](https://github.com/beansoft/intellij-newui-buddy).
 
 ## Requirements
 
 - OpenIDEA with plugin API 1.18 or later.
-- Permission for the high-risk `ide.commands` capability when you install the
-  plugin.
+- Permission for the high-risk `ide.commands` capability and the low-risk
+  `project.read` capability when you install the plugin.
 
 ## Install
 
@@ -26,33 +26,53 @@ Click a toolbar button to run the matching built-in OpenIDEA action:
 
 | Button | OpenIDEA action |
 | --- | --- |
-| Open | `file.openProject` |
+| Open Containing Folder | `project.revealInFinder` on the focused file |
 | Save All | `file.save` |
-| Reload All from Disk | `file.reloadAllFromDisk` |
 | Back | `navigate.back` |
 | Forward | `navigate.forward` |
-| Version Control | `vcs.commit` |
+| Switch Window | `window.next` |
 | Pull | `vcs.pull` |
 | Push | `vcs.push` |
 | Build Project | `build.buildProject` |
 | Profile | `run.profile` |
 
+**Open Containing Folder** shows the folder of the file in the focused editor
+in Explorer, Finder or the Linux file manager — it no longer asks you to open a
+project, and it does not modify the project. With no focused file (a tool window
+has focus, or the editor shows a scratch document without a path) it falls back
+to the current project's folder, and if neither can be revealed it shows a short
+warning instead of failing silently. The button appears while a project is open.
+
+**Switch Window** cycles between the open project windows, like **Window › Next
+Project Window**, so several OpenIDEA windows are one click apart.
+
 With the current OpenIDEA plugin API, contributed buttons appear on the right
 side of the main toolbar, immediately before Settings; the plugin cannot choose
 a different position. The plugin does not modify OpenIDEA itself.
+
+## Translations
+
+`locales/zh-CN.json` translates the button titles for a Chinese IDE; OpenIDEA
+applies it automatically, and other languages see the English titles. Add a
+`locales/<tag>.json` file to translate more languages.
 
 ## Permissions and security
 
 `ide.commands` is required because each button invokes an existing OpenIDEA
 command through `host::execute_command`. OpenIDEA treats this as a high-risk
 capability because a plugin could otherwise invoke arbitrary IDE actions. This
-plugin maps commands through a fixed list of ten action IDs; it does not accept
+plugin maps commands through a fixed list of nine action IDs; it does not accept
 arbitrary action names from users, projects, or network requests.
 
+`project.read` is required for one read: the current project's root path, which
+is the fallback target of **Open Containing Folder** when no editor file is
+focused. The plugin never reads file contents.
+
 The plugin declares no direct network, filesystem, process, shell, credential,
-or secret access. Git operations, builds, profiling, and project opening can
-cause OpenIDEA to perform work only after you click the corresponding button.
-Review the source in [`src/lib.rs`](src/lib.rs) before granting the capability.
+or secret access. Git operations, builds, profiling, and showing folders in the
+file manager can cause OpenIDEA to perform work only after you click the
+corresponding button. Review the source in [`src/lib.rs`](src/lib.rs) before
+granting the capabilities.
 
 ## Build and test
 
@@ -79,7 +99,7 @@ openidea-plugin build
 openidea-plugin pack . \
   --key ../new-ui-buddy-publisher.key \
   --publisher thridhero
-openidea-plugin check thridhero.new-ui-buddy-0.2.2.oiplugin
+openidea-plugin check thridhero.new-ui-buddy-0.3.0.oiplugin
 ```
 
 Never commit publisher keys or other secrets. The `.gitignore` excludes
@@ -89,7 +109,8 @@ Never commit publisher keys or other secrets. The `.gitignore` excludes
 
 The plugin source is available under the [MIT License](LICENSE).
 
-The ten toolbar icons are from JetBrains and remain under the Apache License
-2.0; their original notices are preserved in each SVG. See [NOTICE](NOTICE),
-[`icons/LICENSE.apache-2.0`](icons/LICENSE.apache-2.0), and
-[`COPYING`](COPYING). JetBrains does not sponsor or endorse this plugin.
+Eight toolbar icons are from JetBrains and remain under the Apache License
+2.0; their original notices are preserved in each SVG. The Switch Window icon
+is original artwork for this plugin. See [NOTICE](NOTICE),
+[`icons/LICENSE.apache-2.0`](icons/LICENSE.apache-2.0), and [`COPYING`](COPYING).
+JetBrains does not sponsor or endorse this plugin.
