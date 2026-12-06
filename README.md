@@ -1,8 +1,8 @@
 # New UI Buddy for OpenIDEA
 
-Adds nine familiar IDE toolbar actions to OpenIDEA: Open Containing Folder,
-Save All, Back, Forward, Switch Window, Git Pull, Git Push, Build Project, and
-Profile. It is an independent implementation inspired by
+Adds eight familiar IDE toolbar actions to OpenIDEA: Open Containing Folder,
+Back, Forward, Switch Window, Git Pull, Git Push, Build Project, and Profile.
+It is an independent implementation inspired by
 [IntelliJ New UI Buddy](https://github.com/beansoft/intellij-newui-buddy).
 
 ## Requirements
@@ -27,7 +27,6 @@ Click a toolbar button to run the matching built-in OpenIDEA action:
 | Button | OpenIDEA action |
 | --- | --- |
 | Open Containing Folder | `project.revealInFinder` on the focused file |
-| Save All | `file.save` |
 | Back | `navigate.back` |
 | Forward | `navigate.forward` |
 | Switch Window | `window.next` |
@@ -61,7 +60,7 @@ applies it automatically, and other languages see the English titles. Add a
 `ide.commands` is required because each button invokes an existing OpenIDEA
 command through `host::execute_command`. OpenIDEA treats this as a high-risk
 capability because a plugin could otherwise invoke arbitrary IDE actions. This
-plugin maps commands through a fixed list of nine action IDs; it does not accept
+plugin maps commands through a fixed list of eight action IDs; it does not accept
 arbitrary action names from users, projects, or network requests.
 
 `project.read` is required for one read: the current project's root path, which
@@ -99,7 +98,7 @@ openidea-plugin build
 openidea-plugin pack . \
   --key ../new-ui-buddy-publisher.key \
   --publisher thridhero
-openidea-plugin check thridhero.new-ui-buddy-0.3.0.oiplugin
+openidea-plugin check thridhero.new-ui-buddy-0.3.1.oiplugin
 ```
 
 Never commit publisher keys or other secrets. The `.gitignore` excludes
@@ -109,7 +108,7 @@ Never commit publisher keys or other secrets. The `.gitignore` excludes
 
 The plugin source is available under the [MIT License](LICENSE).
 
-Eight toolbar icons are from JetBrains and remain under the Apache License
+Seven toolbar icons are from JetBrains and remain under the Apache License
 2.0; their original notices are preserved in each SVG. The Switch Window icon
 is original artwork for this plugin. See [NOTICE](NOTICE),
 [`icons/LICENSE.apache-2.0`](icons/LICENSE.apache-2.0), and [`COPYING`](COPYING).

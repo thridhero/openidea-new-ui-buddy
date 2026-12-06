@@ -1,11 +1,26 @@
 id = "thridhero.new-ui-buddy"
 name = "New UI Buddy"
-version = "0.3.0"
-description = "Adds classic IDE toolbar actions for revealing the active file's folder, Save All, switching between project windows, navigation, Git Pull and Push, build and profiling."
+version = "0.3.1"
+description = "Adds classic IDE toolbar actions for revealing the active file's folder, switching between project windows, navigation, Git Pull and Push, build and profiling."
 authors = ["thridhero"]
 license = "MIT"
 homepage = "https://github.com/thridhero/openidea-new-ui-buddy"
-change-notes = "0.3.0 — Open Containing Folder replaces Open and reveals the active file's folder in the file manager; a new Switch Window button cycles project windows; the Version Control and Reload All from Disk buttons are gone."
+change-notes = '''
+New: Open Containing Folder
+• Replaces the Open button: shows the focused file's folder in Explorer, Finder or the Files app, with no Open Project dialog.
+• Falls back to the project folder when no file is focused, and warns when neither is available.
+
+New: Switch Window
+• Cycles the open project windows, like Window › Next Project Window, so several OpenIDEA windows are one click apart.
+
+Removed
+• Version Control, Reload All from Disk and Save All.
+
+Also
+• Button titles in Chinese on a Chinese IDE (locales/zh-CN.json); English elsewhere.
+• One new low-risk capability, project.read, used only to read the project root for the fallback.
+• Toolbar icons keep a consistent 16 px visual size.
+'''
 categories = ["tools"]
 icon = "icons/plugin.svg"
 engines.openidea = "^1.18"
@@ -19,13 +34,6 @@ id = "open"
 title = "Open Containing Folder"
 category = "New UI Buddy"
 icon = "icons/open.svg"
-when = "projectOpen"
-
-[[contributes.commands]]
-id = "save-all"
-title = "Save All"
-category = "New UI Buddy"
-icon = "icons/save.svg"
 when = "projectOpen"
 
 [[contributes.commands]]
@@ -79,10 +87,6 @@ when = "projectOpen"
 [[contributes.menus]]
 menu = "mainToolbar"
 command = "open"
-
-[[contributes.menus]]
-menu = "mainToolbar"
-command = "save-all"
 
 [[contributes.menus]]
 menu = "mainToolbar"

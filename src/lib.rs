@@ -6,7 +6,6 @@ const REVEAL_IN_FILE_MANAGER: &str = "project.revealInFinder";
 
 /// Toolbar buttons that run one fixed IDE action, with no argument.
 const ACTIONS: &[(&str, &str)] = &[
-    ("save-all", "file.save"),
     ("back", "navigate.back"),
     ("forward", "navigate.forward"),
     ("switch-window", "window.next"),
@@ -175,7 +174,7 @@ mod tests {
     fn permission_errors_are_returned_to_the_host() {
         let host = MockHost::install().with_capabilities(&[]);
         let error =
-            Plugin::run_command(&mut NewUiBuddy, "save-all", &host.invocation(), None).unwrap_err();
+            Plugin::run_command(&mut NewUiBuddy, "back", &host.invocation(), None).unwrap_err();
         assert_eq!(error, Error::Denied("ide.commands".into()));
     }
 
