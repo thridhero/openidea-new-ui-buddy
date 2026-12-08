@@ -119,6 +119,9 @@ pwsh scripts/publish.ps1 -Key ..\new-ui-buddy-publisher.key
 # Stop after the signed package and its SHA-256.
 pwsh scripts/publish.ps1 -SkipPublish -Key ..\new-ui-buddy-publisher.key
 
+# Reuse the existing release and only (re)submit the registry pull request.
+pwsh scripts/publish.ps1 -SkipRelease -Key ..\new-ui-buddy-publisher.key
+
 # Validate the setup and print the steps without building or publishing.
 pwsh scripts/publish.ps1 -DryRun -Key ..\new-ui-buddy-publisher.key
 ```

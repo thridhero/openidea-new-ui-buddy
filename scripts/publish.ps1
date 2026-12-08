@@ -44,6 +44,15 @@
 .PARAMETER NotesFile
     Markdown release notes. Defaults to plugin.toml's change-notes.
 
+.PARAMETER RegistryBranch
+    Branch of your registry fork for this update. Defaults to plugin-<version>;
+    pass another name when reusing a version after a failed attempt.
+
+.PARAMETER SkipRelease
+    Reuse the existing v<version> release instead of creating it: verify the
+    package asset against the one just built, then only submit the registry pull
+    request. For recovering a publish whose registry step failed.
+
 .PARAMETER SkipPublish
     Stop after the tested, signed package and its SHA-256. Nothing is pushed
     and no release or pull request is created.
@@ -67,7 +76,9 @@ param(
     [string]$OpenideaPlugin = 'openidea-plugin',
     [string]$RegistryFork = 'thridhero/openidea-plugins',
     [string]$RegistryUpstream = 'l0ng-ai/openidea-plugins',
+    [string]$RegistryBranch,
     [string]$NotesFile,
+    [switch]$SkipRelease,
     [switch]$SkipPublish,
     [switch]$DryRun
 )
@@ -164,7 +175,10 @@ if (-not $SkipPublish) {
     Assert-ExitCode 'git ls-remote'
     & $gh release view $tag --repo $repoSlug --json tagName 2>$null | Out-Null
     $releaseExists = ($LASTEXITCODE -eq 0)
-    if (-not $DryRun) {
+    if ($SkipRelease) {
+        if (-not $releaseExists) { Fail "-SkipRelease 需要 Release $tag 已存在。" }
+        Write-Info "复用现有 Release $tag（校验资产后只提交登记 PR）。"
+    } elseif (-not $DryRun) {
         if ($remoteTag) { Fail "标签 $tag 已存在；不能重复发布同一版本。" }
         if ($releaseExists) { Fail "Release $tag 已存在；不能重复发布同一版本。" }
     } elseif ($remoteTag -or $releaseExists) {
@@ -178,7 +192,11 @@ if ($DryRun) {
     Write-Info "构建：$cli build"
     Write-Info "签名：$cli pack . --key <publisher key> --publisher $Publisher"
     $target = if ($head) { "（目标 $head）" } else { '' }
-    Write-Info "发布：Release $tag$target"
+    if ($SkipRelease) {
+        Write-Info "发布：复用现有 Release $tag（不新建）"
+    } else {
+        Write-Info "发布：Release $tag$target"
+    }
     Write-Info "登记：PR 到 $RegistryUpstream（$id $Version）"
     Write-Info '未执行任何构建、推送或发布。'
     exit 0
@@ -227,24 +245,34 @@ if ($SkipPublish) {
     exit 0
 }
 
-Write-Step "创建 GitHub Release $tag"
-if ($NotesFile) {
-    if (-not (Test-Path -LiteralPath $NotesFile)) { Fail "找不到发布说明 $NotesFile" }
-    $notes = Get-Content -LiteralPath $NotesFile -Raw
+if ($SkipRelease) {
+    Write-Step "复用 GitHub Release $tag"
+    $assetDigest = (& $gh release view $tag --repo $repoSlug --json assets --jq ('.assets[] | select(.name == "' + $packageFile + '") | .digest')).Trim()
+    Assert-ExitCode 'gh release view'
+    if (-not $assetDigest) { Fail "Release $tag 没有 $packageFile" }
+    if ($assetDigest -ne "sha256:$sha") {
+        Fail "Release 资产的哈希是 $assetDigest，本地包是 sha256:$sha；不能复用。"
+    }
 } else {
-    $match = [regex]::Match($manifest, "(?ms)^change-notes\s*=\s*'''(.+?)'''")
-    if (-not $match.Success) { Fail 'plugin.toml 没有 change-notes；传 -NotesFile 提供发布说明。' }
-    $body = $match.Groups[1].Value.Trim() -replace '(?m)^• ', '- '
-    $notes = "New in {0}`n`n{1}`n`nInstall: Settings › Plugins › Install Plugin from Disk…, or get it from the OpenIDEA marketplace." -f $Version, $body
-}
+    Write-Step "创建 GitHub Release $tag"
+    if ($NotesFile) {
+        if (-not (Test-Path -LiteralPath $NotesFile)) { Fail "找不到发布说明 $NotesFile" }
+        $notes = Get-Content -LiteralPath $NotesFile -Raw
+    } else {
+        $match = [regex]::Match($manifest, "(?ms)^change-notes\s*=\s*'''(.+?)'''")
+        if (-not $match.Success) { Fail 'plugin.toml 没有 change-notes；传 -NotesFile 提供发布说明。' }
+        $body = $match.Groups[1].Value.Trim() -replace '(?m)^• ', '- '
+        $notes = "New in {0}`n`n{1}`n`nInstall: Settings › Plugins › Install Plugin from Disk…, or get it from the OpenIDEA marketplace." -f $Version, $body
+    }
 
-$notesPath = Join-Path ([IO.Path]::GetTempPath()) "new-ui-buddy-$Version-release-notes.md"
-[IO.File]::WriteAllText($notesPath, $notes, [Text.UTF8Encoding]::new($false))
-try {
-    & $gh release create $tag $packagePath --repo $repoSlug --target $head --title "$name $Version" --notes-file $notesPath
-    Assert-ExitCode 'gh release create'
-} finally {
-    Remove-Item -Force -LiteralPath $notesPath -ErrorAction SilentlyContinue
+    $notesPath = Join-Path ([IO.Path]::GetTempPath()) "new-ui-buddy-$Version-release-notes.md"
+    [IO.File]::WriteAllText($notesPath, $notes, [Text.UTF8Encoding]::new($false))
+    try {
+        & $gh release create $tag $packagePath --repo $repoSlug --target $head --title "$name $Version" --notes-file $notesPath
+        Assert-ExitCode 'gh release create'
+    } finally {
+        Remove-Item -Force -LiteralPath $notesPath -ErrorAction SilentlyContinue
+    }
 }
 $releaseUrl = (& $gh release view $tag --repo $repoSlug --json url --jq '.url').Trim()
 Assert-ExitCode 'gh release view'
@@ -252,7 +280,7 @@ Write-Info "Release: $releaseUrl"
 
 Write-Step '更新社区登记仓库并开 PR'
 $forkOwner = ($RegistryFork -split '/')[0]
-$branch = "plugin-$Version"
+$branch = if ($RegistryBranch) { $RegistryBranch } else { "plugin-$Version" }
 $temp = Join-Path ([IO.Path]::GetTempPath()) ("openidea-registry-{0}-{1}" -f $Version, [guid]::NewGuid().ToString('N').Substring(0, 8))
 $packageUrl = "https://github.com/$repoSlug/releases/download/$tag/$packageFile"
 $prUrl = $null
