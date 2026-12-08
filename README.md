@@ -104,21 +104,36 @@ The `openidea-plugin build` command creates `dist/plugin.wasm`. Install the
 [OpenIDEA plugin CLI](https://github.com/l0ng-ai/openidea/blob/main/plugins/README.md)
 if it is not already available.
 
-### Signed release package
+### Publish a release
 
-Create a publisher key outside the repository and keep it private:
+`scripts/publish.ps1` runs the release end to end: tests, wasm build, signed
+package, GitHub release, and a pull request to the OpenIDEA community registry
+([`l0ng-ai/openidea-plugins`](https://github.com/l0ng-ai/openidea-plugins)). It
+refuses to publish unless the version is committed and pushed and `HEAD` is
+`origin/main`, and it never replaces a tag or release that already exists.
+
+```powershell
+# Test, build, sign and publish.
+pwsh scripts/publish.ps1 -Key ..\new-ui-buddy-publisher.key
+
+# Stop after the signed package and its SHA-256.
+pwsh scripts/publish.ps1 -SkipPublish -Key ..\new-ui-buddy-publisher.key
+
+# Validate the setup and print the steps without building or publishing.
+pwsh scripts/publish.ps1 -DryRun -Key ..\new-ui-buddy-publisher.key
+```
+
+It needs `cargo` (Rust 1.96 by default, `-Toolchain` to change), the
+`openidea-plugin` CLI, `git` and an authenticated `gh`. The key comes from
+`-Key` or `OPENIDEA_PUBLISHER_KEY` and must stay outside the repository; create
+it once with:
 
 ```sh
 openidea-plugin keygen ../new-ui-buddy-publisher.key
-openidea-plugin build
-openidea-plugin pack . \
-  --key ../new-ui-buddy-publisher.key \
-  --publisher thridhero
-openidea-plugin check thridhero.new-ui-buddy-0.3.2.oiplugin
 ```
 
-Never commit publisher keys or other secrets. The `.gitignore` excludes
-`*.key` and `*.oiplugin` files.
+Never commit publisher keys or other secrets. The `.gitignore` excludes `*.key`
+and `*.oiplugin` files.
 
 ## License
 
