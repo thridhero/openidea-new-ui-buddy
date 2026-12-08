@@ -1,0 +1,11 @@
+{
+  "properties": {
+    "showOpen": { "type": "boolean", "title": "Open Containing Folder", "group": "Buttons", "default": true },
+    "showBack": { "type": "boolean", "title": "Back", "group": "Buttons", "default": true },
+    "showForward": { "type": "boolean", "title": "Forward", "group": "Buttons", "default": true },
+    "showSwitchWindow": { "type": "boolean", "title": "Switch Window", "group": "Buttons", "default": true },
+    "showPull": { "type": "boolean", "title": "Pull", "group": "Buttons", "default": true },
+    "showPush": { "type": "boolean", "title": "Push", "group": "Buttons", "default": true },
+    "showProfile": { "type": "boolean", "title": "Profile", "group": "Buttons", "default": true }
+  }
+}

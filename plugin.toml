@@ -1,33 +1,31 @@
 id = "thridhero.new-ui-buddy"
 name = "New UI Buddy"
-version = "0.3.1"
-description = "Adds classic IDE toolbar actions for revealing the active file's folder, switching between project windows, navigation, Git Pull and Push, build and profiling."
+version = "0.3.2"
+description = "Adds classic IDE toolbar actions for revealing the active file's folder, switching between project windows, navigation, Git Pull and Push, and profiling, with a checkbox per button under Settings › Plugins. / 为 OpenIDEA 添加经典 IDE 工具栏按钮：打开所在文件夹、切换项目窗口、后退/前进、Git 拉取/推送、性能分析；每个按钮都可在“设置 › 插件”中勾选显示或隐藏。"
 authors = ["thridhero"]
 license = "MIT"
 homepage = "https://github.com/thridhero/openidea-new-ui-buddy"
 change-notes = '''
-New: Open Containing Folder
-• Replaces the Open button: shows the focused file's folder in Explorer, Finder or the Files app, with no Open Project dialog.
-• Falls back to the project folder when no file is focused, and warns when neither is available.
-
-New: Switch Window
-• Cycles the open project windows, like Window › Next Project Window, so several OpenIDEA windows are one click apart.
+New: Show or hide toolbar buttons
+• Settings › Plugins › New UI Buddy › Toolbar Buttons has a checkbox for every button; clear one to remove that button from the main toolbar.
+• The toolbar follows the checkboxes as soon as the settings are applied, and the choice is remembered across restarts.
 
 Removed
-• Version Control, Reload All from Disk and Save All.
+• Build Project. Use the IDE's own Build action from its Build menu.
 
 Also
 • Button titles in Chinese on a Chinese IDE (locales/zh-CN.json); English elsewhere.
-• One new low-risk capability, project.read, used only to read the project root for the fallback.
+• One new low-risk capability, events, used only for the settings-changed and file-opened events that keep the toolbar in step with Toolbar Buttons.
 • Toolbar icons keep a consistent 16 px visual size.
 '''
 categories = ["tools"]
 icon = "icons/plugin.svg"
 engines.openidea = "^1.18"
 wasm = "dist/plugin.wasm"
+activation = ["on-startup-finished", "on-event:settings-changed", "on-event:file-opened"]
 
 [capabilities]
-required = ["ide.commands", "project.read"]
+required = ["ide.commands", "project.read", "events"]
 
 [[contributes.commands]]
 id = "open"
@@ -71,13 +69,6 @@ icon = "icons/push.svg"
 when = "vcsAvailable"
 
 [[contributes.commands]]
-id = "build"
-title = "Build Project"
-category = "New UI Buddy"
-icon = "icons/build.svg"
-when = "projectOpen"
-
-[[contributes.commands]]
 id = "profile"
 title = "Profile"
 category = "New UI Buddy"
@@ -87,31 +78,42 @@ when = "projectOpen"
 [[contributes.menus]]
 menu = "mainToolbar"
 command = "open"
+when = "!plugin.thridhero.new-ui-buddy.hideOpen"
 
 [[contributes.menus]]
 menu = "mainToolbar"
 command = "back"
+when = "!plugin.thridhero.new-ui-buddy.hideBack"
 
 [[contributes.menus]]
 menu = "mainToolbar"
 command = "forward"
+when = "!plugin.thridhero.new-ui-buddy.hideForward"
 
 [[contributes.menus]]
 menu = "mainToolbar"
 command = "switch-window"
+when = "!plugin.thridhero.new-ui-buddy.hideSwitchWindow"
 
 [[contributes.menus]]
 menu = "mainToolbar"
 command = "pull"
+when = "!plugin.thridhero.new-ui-buddy.hidePull"
 
 [[contributes.menus]]
 menu = "mainToolbar"
 command = "push"
-
-[[contributes.menus]]
-menu = "mainToolbar"
-command = "build"
+when = "!plugin.thridhero.new-ui-buddy.hidePush"
 
 [[contributes.menus]]
 menu = "mainToolbar"
 command = "profile"
+when = "!plugin.thridhero.new-ui-buddy.hideProfile"
+
+[contributes.settings]
+title = "New UI Buddy"
+
+[[contributes.settings.pages]]
+id = "toolbar"
+title = "Toolbar Buttons"
+schema = "settings-toolbar.json"

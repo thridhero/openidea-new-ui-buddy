@@ -6,7 +6,7 @@ beansoft/intellij-newui-buddy. It does not contain source code from that project
 
 Toolbar icons
 -------------
-Seven toolbar SVGs in icons/ are from JetBrains' New UI icon set. Their original
+Six toolbar SVGs in icons/ are from JetBrains' New UI icon set. Their original
 copyright notices are preserved in each SVG:
 
 - open.svg: Copyright 2000-2022 JetBrains s.r.o. and contributors.
@@ -14,7 +14,6 @@ copyright notices are preserved in each SVG:
 - forward.svg: Copyright 2000-2021 JetBrains s.r.o. and contributors.
 - pull.svg: Copyright 2000-2024 JetBrains s.r.o. and contributors.
 - push.svg: Copyright 2000-2024 JetBrains s.r.o. and contributors.
-- build.svg: Copyright 2000-2025 JetBrains s.r.o. and contributors.
 - profile.svg: Copyright 2000-2021 JetBrains s.r.o. and contributors.
 
 The JetBrains icons were modified only to adjust their SVG viewBox so the
