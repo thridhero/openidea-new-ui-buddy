@@ -1,5 +1,6 @@
 /target/
 /dist/
+/.openidea/
 *.key
 *.oiplugin
 .idea/

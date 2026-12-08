@@ -161,8 +161,8 @@ if (-not $SkipPublish) {
     Write-Step '检查 Git 状态'
     & $git -C $root fetch origin --quiet
     Assert-ExitCode 'git fetch'
-    $dirty = (& $git -C $root status --porcelain --untracked-files=no)
-    if ($dirty) { Fail ("工作区有未提交的跟踪文件改动：`n" + ($dirty -join "`n")) }
+    $dirty = (& $git -C $root status --porcelain)
+    if ($dirty) { Fail ("工作区有未提交的改动：`n" + ($dirty -join "`n")) }
     $head = ((& $git -C $root rev-parse HEAD | Out-String).Trim())
     $remoteHead = ((& $git -C $root rev-parse origin/main | Out-String).Trim())
     if ($head -ne $remoteHead) {
