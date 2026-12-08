@@ -101,7 +101,7 @@ function Resolve-CommandPath([string]$Name) {
 }
 
 # rustup/cargo and the plugin CLI usually live in ~/.cargo/bin; non-login shells may miss it.
-$cargoBin = Join-Path $env:USERPROFILE '.cargo\bin'
+$cargoBin = Join-Path $HOME '.cargo\bin'
 if ((Test-Path -LiteralPath $cargoBin) -and (($env:PATH -split [IO.Path]::PathSeparator) -notcontains $cargoBin)) {
     $env:PATH = $cargoBin + [IO.Path]::PathSeparator + $env:PATH
 }
