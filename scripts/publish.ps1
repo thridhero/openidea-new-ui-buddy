@@ -147,7 +147,7 @@ if (-not $DryRun) {
     $keyPath = (Resolve-Path -LiteralPath $Key).Path
 }
 
-$origin = (& $git -C $root remote get-url origin).Trim()
+$origin = ((& $git -C $root remote get-url origin | Out-String).Trim())
 Assert-ExitCode 'git remote get-url'
 $origin = $origin -replace '\.git$', ''
 if ($origin -notmatch 'github\.com[:/]([^/]+/[^/]+)$') { Fail "无法从 origin 解析 GitHub 仓库：$origin" }
@@ -163,15 +163,15 @@ if (-not $SkipPublish) {
     Assert-ExitCode 'git fetch'
     $dirty = (& $git -C $root status --porcelain --untracked-files=no)
     if ($dirty) { Fail ("工作区有未提交的跟踪文件改动：`n" + ($dirty -join "`n")) }
-    $head = (& $git -C $root rev-parse HEAD).Trim()
-    $remoteHead = (& $git -C $root rev-parse origin/main).Trim()
+    $head = ((& $git -C $root rev-parse HEAD | Out-String).Trim())
+    $remoteHead = ((& $git -C $root rev-parse origin/main | Out-String).Trim())
     if ($head -ne $remoteHead) {
         Fail "HEAD $head 与 origin/main $remoteHead 不一致；先 commit 并 push 要发布的版本。"
     }
-    $email = (& $git -C $root config user.email).Trim()
+    $email = ((& $git -C $root config user.email | Out-String).Trim())
     if (-not $email) { Fail 'Git 未配置 user.email；登记仓库的提交需要它。' }
 
-    $remoteTag = (& $git -C $root ls-remote --tags origin "refs/tags/$tag").Trim()
+    $remoteTag = ((& $git -C $root ls-remote --tags origin "refs/tags/$tag" | Out-String).Trim())
     Assert-ExitCode 'git ls-remote'
     & $gh release view $tag --repo $repoSlug --json tagName 2>$null | Out-Null
     $releaseExists = ($LASTEXITCODE -eq 0)
@@ -247,7 +247,7 @@ if ($SkipPublish) {
 
 if ($SkipRelease) {
     Write-Step "复用 GitHub Release $tag"
-    $assetDigest = (& $gh release view $tag --repo $repoSlug --json assets --jq ('.assets[] | select(.name == "' + $packageFile + '") | .digest')).Trim()
+    $assetDigest = ((& $gh release view $tag --repo $repoSlug --json assets --jq ('.assets[] | select(.name == "' + $packageFile + '") | .digest') | Out-String).Trim())
     Assert-ExitCode 'gh release view'
     if (-not $assetDigest) { Fail "Release $tag 没有 $packageFile" }
     if ($assetDigest -ne "sha256:$sha") {
@@ -274,7 +274,7 @@ if ($SkipRelease) {
         Remove-Item -Force -LiteralPath $notesPath -ErrorAction SilentlyContinue
     }
 }
-$releaseUrl = (& $gh release view $tag --repo $repoSlug --json url --jq '.url').Trim()
+$releaseUrl = ((& $gh release view $tag --repo $repoSlug --json url --jq '.url' | Out-String).Trim())
 Assert-ExitCode 'gh release view'
 Write-Info "Release: $releaseUrl"
 
@@ -300,7 +300,7 @@ try {
     if ($entryText -match ('(?m)^version = "' + [regex]::Escape($Version) + '"')) {
         Fail "登记仓库里已经有 $id $Version，不需要再次提交。"
     }
-    $existingBranch = (& $git -C $temp ls-remote --heads origin $branch).Trim()
+    $existingBranch = ((& $git -C $temp ls-remote --heads origin $branch | Out-String).Trim())
     Assert-ExitCode 'git ls-remote registry'
     if ($existingBranch) { Fail "分支 $branch 已存在于 $RegistryFork；请先删除它或换一个版本。" }
 
@@ -326,12 +326,12 @@ try {
 '@ -f $id, $repoSlug, $Version, $releaseUrl
     [IO.File]::WriteAllText($prBodyPath, $prBody, [Text.UTF8Encoding]::new($false))
     try {
-        $existing = (& $gh pr list --repo $RegistryUpstream --head "${forkOwner}:${branch}" --state open --json url --jq '.[0].url' 2>$null)
+        $existing = ((& $gh pr list --repo $RegistryUpstream --head "${forkOwner}:${branch}" --state open --json url --jq '.[0].url' 2>$null | Out-String).Trim())
         if ($LASTEXITCODE -eq 0 -and $existing) {
-            $prUrl = $existing.Trim()
+            $prUrl = $existing
             Write-Info "已有 PR：$prUrl"
         } else {
-            $prUrl = (& $gh pr create --repo $RegistryUpstream --base main --head "${forkOwner}:${branch}" --title "Update $id to $Version" --body-file $prBodyPath).Trim()
+            $prUrl = ((& $gh pr create --repo $RegistryUpstream --base main --head "${forkOwner}:${branch}" --title "Update $id to $Version" --body-file $prBodyPath | Out-String).Trim())
             Assert-ExitCode 'gh pr create'
         }
     } finally {
