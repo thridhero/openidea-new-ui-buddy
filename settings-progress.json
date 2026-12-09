@@ -1,0 +1,53 @@
+{
+  "properties": {
+    "progressTheme": {
+      "type": "string",
+      "title": "Theme",
+      "description": "mario: Mario builds a brick wall behind himself. pacman: Pac-Man eats the dots, leaving the eaten ones behind. luo-xiaohei (or cat): the completed part is Luo Xiaohei's tail. Unknown values use mario.",
+      "group": "Appearance",
+      "default": "mario"
+    },
+    "progressWidth": {
+      "type": "integer",
+      "title": "Width",
+      "description": "Width of the floating bar in pixels (240–800).",
+      "group": "Appearance",
+      "default": 480
+    },
+    "progressHeight": {
+      "type": "integer",
+      "title": "Height",
+      "description": "Height of the floating bar in pixels (92–160). Below 92 the label and the scene no longer fit.",
+      "group": "Appearance",
+      "default": 104
+    },
+    "progressPercent": {
+      "type": "boolean",
+      "title": "Show percentage",
+      "description": "Show the numeric percentage next to the build message.",
+      "group": "Appearance",
+      "default": true
+    },
+    "buildTool": {
+      "type": "string",
+      "title": "Build tool",
+      "description": "auto detects Cargo, Gradle or Maven from the project files. Set cargo, gradle or maven to override the detection.",
+      "group": "Build",
+      "default": "auto"
+    },
+    "buildTask": {
+      "type": "string",
+      "title": "Build task",
+      "description": "The task to run, with optional arguments: leave empty for build (Cargo and Gradle) or compile (Maven). Examples: check --all-targets, assemble, clean install.",
+      "group": "Build",
+      "default": ""
+    },
+    "buildArgs": {
+      "type": "string",
+      "title": "Extra arguments",
+      "description": "Extra arguments appended to the build command. Quote values that contain spaces.",
+      "group": "Build",
+      "default": ""
+    }
+  }
+}

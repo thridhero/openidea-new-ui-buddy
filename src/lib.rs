@@ -1,3 +1,5 @@
+mod progress;
+
 use openidea_plugin::host;
 use openidea_plugin::{
     Context, Error, Event, Invocation, NotificationLevel, Plugin, register_plugin,
@@ -57,6 +59,12 @@ const BUTTONS: &[Button] = &[
         hide_context: "hidePush",
     },
     Button {
+        command: "build-progress",
+        action: None,
+        show_setting: "showBuild",
+        hide_context: "hideBuild",
+    },
+    Button {
         command: "profile",
         action: Some("run.profile"),
         show_setting: "showProfile",
@@ -80,6 +88,12 @@ impl Plugin for NewUiBuddy {
     ) -> Result<Option<String>, Error> {
         if id == "open" {
             return reveal_containing_folder(ctx);
+        }
+        if id == "build-progress" {
+            return progress::run_build(ctx);
+        }
+        if id == "preview-progress" {
+            return progress::preview(ctx);
         }
         let action = BUTTONS
             .iter()

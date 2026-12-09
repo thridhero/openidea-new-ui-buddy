@@ -8,5 +8,17 @@
   "Switch Window": "切换窗口",
   "Pull": "拉取",
   "Push": "推送",
-  "Profile": "性能分析"
+  "Profile": "性能分析",
+  "Build with Progress": "带进度条编译",
+  "Preview Progress Bar": "预览进度条",
+  "Progress Bar": "进度条",
+  "Appearance": "外观",
+  "Theme": "主题",
+  "Width": "宽度",
+  "Height": "高度",
+  "Show percentage": "显示百分比",
+  "Build": "编译",
+  "Build tool": "构建工具",
+  "Build task": "构建任务",
+  "Extra arguments": "额外参数"
 }

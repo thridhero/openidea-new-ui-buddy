@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Build progress</title>
+    <link rel="stylesheet" href="./progress.css" />
+  </head>
+  <body>
+    <div
+      id="card"
+      class="card"
+      data-theme="mario"
+      data-state="running"
+      data-unknown="true"
+      data-percent="true"
+      role="progressbar"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-valuenow="0"
+    >
+      <div class="meta">
+        <span class="label" id="label">Waiting for a build…</span>
+        <span class="pct" id="pct">…</span>
+      </div>
+
+      <div class="stage" id="stage">
+        <!-- Mario: the finished part is a brick wall, Mario stands at its edge. -->
+        <div class="scene scene-mario" aria-hidden="true">
+          <div class="sky">
+            <div class="cloud cloud-a"></div>
+            <div class="cloud cloud-b"></div>
+            <div class="cloud cloud-c"></div>
+            <div class="bush bush-a"></div>
+            <div class="bush bush-b"></div>
+          </div>
+          <div class="brick-fill" id="brickFill"></div>
+          <div class="ground"></div>
+          <div class="flag"><i></i></div>
+          <div class="mario" id="mario">
+            <svg viewBox="0 0 24 30" shape-rendering="crispEdges">
+              <rect x="6" y="0" width="12" height="2" fill="#e52521" />
+              <rect x="4" y="2" width="16" height="3" fill="#e52521" />
+              <rect x="2" y="5" width="5" height="2" fill="#7a3b10" />
+              <rect x="17" y="5" width="4" height="2" fill="#e52521" />
+              <rect x="5" y="5" width="11" height="8" fill="#ffb27d" />
+              <rect x="4" y="6" width="3" height="5" fill="#7a3b10" />
+              <rect x="9" y="6" width="2" height="4" fill="#2b1a10" />
+              <rect x="13" y="6" width="2" height="4" fill="#2b1a10" />
+              <rect x="9" y="10" width="8" height="2" fill="#5b2c12" />
+              <rect x="11" y="12" width="4" height="2" fill="#ffb27d" />
+              <rect x="5" y="13" width="14" height="4" fill="#e52521" />
+              <rect x="4" y="17" width="16" height="7" fill="#2b5fd9" />
+              <rect x="8" y="17" width="2" height="5" fill="#1e44a0" />
+              <rect x="14" y="17" width="2" height="5" fill="#1e44a0" />
+              <rect x="10" y="19" width="4" height="2" fill="#ffd54a" />
+              <rect x="1" y="14" width="3" height="6" fill="#e52521" />
+              <rect x="0" y="19" width="3" height="3" fill="#ffb27d" />
+              <rect x="20" y="14" width="3" height="6" fill="#e52521" />
+              <rect x="21" y="19" width="3" height="3" fill="#ffb27d" />
+              <g class="leg leg-a">
+                <rect x="6" y="24" width="5" height="4" fill="#2b5fd9" />
+                <rect x="4" y="27" width="7" height="3" fill="#5b2c12" />
+              </g>
+              <g class="leg leg-b">
+                <rect x="13" y="24" width="5" height="4" fill="#2b5fd9" />
+                <rect x="13" y="27" width="7" height="3" fill="#5b2c12" />
+              </g>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Pac-Man: the dots he ate stay behind him as crumbs. -->
+        <div class="scene scene-pacman" aria-hidden="true">
+          <div class="maze"></div>
+          <div class="dots" id="dots"></div>
+          <svg class="ghost ghost-red" viewBox="0 0 32 36">
+            <path d="M16 2C8 2 4 8 4 16v18l4-4 4 4 4-4 4 4 4-4 4 4V16C28 8 24 2 16 2Z" fill="#ff4d5a" />
+            <circle cx="11" cy="15" r="4.6" fill="#fff" />
+            <circle cx="21" cy="15" r="4.6" fill="#fff" />
+            <circle cx="12" cy="15.5" r="2.2" fill="#18213c" />
+            <circle cx="22" cy="15.5" r="2.2" fill="#18213c" />
+          </svg>
+          <svg class="ghost ghost-cyan" viewBox="0 0 32 36">
+            <path d="M16 2C8 2 4 8 4 16v18l4-4 4 4 4-4 4 4 4-4 4 4V16C28 8 24 2 16 2Z" fill="#4ce1ff" />
+            <circle cx="11" cy="15" r="4.6" fill="#fff" />
+            <circle cx="21" cy="15" r="4.6" fill="#fff" />
+            <circle cx="12" cy="15.5" r="2.2" fill="#18213c" />
+            <circle cx="22" cy="15.5" r="2.2" fill="#18213c" />
+          </svg>
+          <svg class="pac" id="pac" viewBox="0 0 40 40">
+            <g class="jaw jaw-up">
+              <path d="M20 20 L38 20 A18 18 0 0 0 2 20 Z" fill="#ffd23f" />
+            </g>
+            <g class="jaw jaw-down">
+              <path d="M20 20 L38 20 A18 18 0 0 1 2 20 Z" fill="#ffd23f" />
+            </g>
+            <circle cx="19" cy="10.5" r="2.1" fill="#1a1a1f" />
+          </svg>
+        </div>
+
+        <!-- Luo Xiaohei: the tail is the finished part, the cat sits at its tip. -->
+        <div class="scene scene-cat" aria-hidden="true">
+          <div class="night">
+            <div class="bamboo bamboo-left"></div>
+            <div class="bamboo bamboo-right"></div>
+          </div>
+          <svg class="tail" viewBox="0 0 1000 26" preserveAspectRatio="none">
+            <path
+              id="tailGlow"
+              d="M0 17 C 90 9, 165 22, 250 15 S 415 7, 520 16 S 690 24, 800 13 S 930 8, 1000 15"
+              fill="none"
+              stroke="#7ef0c6"
+              stroke-opacity="0.18"
+              stroke-width="14"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              pathLength="1"
+              vector-effect="non-scaling-stroke"
+            />
+            <path
+              id="tailBody"
+              d="M0 17 C 90 9, 165 22, 250 15 S 415 7, 520 16 S 690 24, 800 13 S 930 8, 1000 15"
+              fill="none"
+              stroke="#24242f"
+              stroke-width="9"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              pathLength="1"
+              vector-effect="non-scaling-stroke"
+            />
+            <path
+              id="tailSheen"
+              d="M0 17 C 90 9, 165 22, 250 15 S 415 7, 520 16 S 690 24, 800 13 S 930 8, 1000 15"
+              fill="none"
+              stroke="#6b7b86"
+              stroke-opacity="0.35"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              pathLength="1"
+              vector-effect="non-scaling-stroke"
+            />
+          </svg>
+          <div class="paws" id="paws"></div>
+          <div class="cat" id="cat">
+            <svg viewBox="0 0 64 76">
+              <ellipse cx="33" cy="71" rx="16" ry="4" fill="#000" opacity="0.35" />
+              <path d="M18 68C14 54 18 43 32 43c14 0 18 11 14 25Z" fill="#24242f" />
+              <path d="M18 20 16 3l14 9Z" fill="#24242f" />
+              <path d="M46 20 48 3 34 12Z" fill="#24242f" />
+              <path d="M19.5 17 18.5 7l8.5 5.5Z" fill="#34343f" />
+              <path d="M44.5 17 45.5 7l-8.5 5.5Z" fill="#34343f" />
+              <circle cx="32" cy="31" r="19" fill="#24242f" />
+              <g class="eyes">
+                <ellipse cx="25" cy="30" rx="5.4" ry="6.4" fill="#0b0b0f" />
+                <ellipse cx="39" cy="30" rx="5.4" ry="6.4" fill="#0b0b0f" />
+                <ellipse cx="26" cy="28.5" rx="2.1" ry="2.6" fill="#82f3c6" />
+                <ellipse cx="40" cy="28.5" rx="2.1" ry="2.6" fill="#82f3c6" />
+                <circle cx="26.8" cy="27.4" r="0.9" fill="#fff" />
+                <circle cx="40.8" cy="27.4" r="0.9" fill="#fff" />
+              </g>
+              <path d="M29.5 37.5 32 36l2.5 1.5-2.5 1.8Z" fill="#d98b9b" />
+              <path
+                d="M32 39v2m0 0c-1.4 1.6-3.2 1.4-4 .6m4-.6c1.4 1.6 3.2 1.4 4 .6"
+                stroke="#d7c9c9"
+                stroke-width="0.9"
+                fill="none"
+                stroke-linecap="round"
+              />
+              <path
+                d="M22 34 10 32m12 5-12 2m32-5 12-2m-12 5 12 2"
+                stroke="#8b8b97"
+                stroke-opacity="0.55"
+                stroke-width="0.8"
+                stroke-linecap="round"
+              />
+              <path d="M22 62h-7m27 0h7" stroke="#2c2c35" stroke-width="3" stroke-linecap="round" />
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script src="./progress.js"></script>
+  </body>
+</html>

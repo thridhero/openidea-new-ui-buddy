@@ -6,6 +6,7 @@
     "showSwitchWindow": { "type": "boolean", "title": "Switch Window", "group": "Buttons", "default": true },
     "showPull": { "type": "boolean", "title": "Pull", "group": "Buttons", "default": true },
     "showPush": { "type": "boolean", "title": "Push", "group": "Buttons", "default": true },
-    "showProfile": { "type": "boolean", "title": "Profile", "group": "Buttons", "default": true }
+    "showProfile": { "type": "boolean", "title": "Profile", "group": "Buttons", "default": true },
+    "showBuild": { "type": "boolean", "title": "Build with Progress", "group": "Buttons", "default": true }
   }
 }

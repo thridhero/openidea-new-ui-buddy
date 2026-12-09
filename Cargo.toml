@@ -1,6 +1,6 @@
 [package]
 name = "openidea-plugin-new-ui-buddy"
-version = "0.3.2"
+version = "0.4.0"
 edition = "2024"
 publish = false
 license = "MIT"
@@ -12,6 +12,7 @@ crate-type = ["cdylib", "rlib"]
 
 [dependencies]
 openidea-plugin = { git = "https://github.com/l0ng-ai/openidea", tag = "v0.1.55" }
+serde_json = "1"
 
 [profile.release]
 opt-level = "s"

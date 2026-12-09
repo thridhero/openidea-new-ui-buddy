@@ -1,22 +1,19 @@
 id = "thridhero.new-ui-buddy"
 name = "New UI Buddy"
-version = "0.3.2"
-description = "Adds classic IDE toolbar actions for revealing the active file's folder, switching between project windows, navigation, Git Pull and Push, and profiling, with a checkbox per button under Settings › Plugins. / 为 OpenIDEA 添加经典 IDE 工具栏按钮：打开所在文件夹、切换项目窗口、后退/前进、Git 拉取/推送、性能分析；每个按钮都可在“设置 › 插件”中勾选显示或隐藏。"
+version = "0.4.0"
+description = "Adds classic IDE toolbar actions for revealing the active file's folder, switching between project windows, navigation, Git Pull and Push, and profiling, with a checkbox per button under Settings › Plugins. Also adds a themed build progress bar above the status bar: Mario builds a wall, Pac-Man eats the dots behind him, or Luo Xiaohei's tail follows the cat. / 为 OpenIDEA 添加经典 IDE 工具栏按钮：打开所在文件夹、切换项目窗口、后退/前进、Git 拉取/推送、性能分析；每个按钮都可在“设置 › 插件”中勾选显示或隐藏。另加状态栏上方的主题编译进度条：马里奥砌墙、吃豆人吃豆、罗小黑拖着尾巴。"
 authors = ["thridhero"]
 license = "MIT"
 homepage = "https://github.com/thridhero/openidea-new-ui-buddy"
 change-notes = '''
-New: Show or hide toolbar buttons
-• Settings › Plugins › New UI Buddy › Toolbar Buttons has a checkbox for every button; clear one to remove that button from the main toolbar.
-• The toolbar follows the checkboxes as soon as the settings are applied, and the choice is remembered across restarts.
+New: Themed build progress bar
+• Build with Progress runs cargo, Gradle or Maven in the project and paints the build's real progress in a floating bar above the status bar.
+• Three themes: Mario builds a brick wall behind himself, Pac-Man leaves the eaten dots behind, Luo Xiaohei's tail grows behind the cat.
+• Settings › Plugins › New UI Buddy › Progress Bar picks the theme, width, height, percentage and build task; Preview Progress Bar shows all three.
 
-Removed
-• Build Project. Use the IDE's own Build action from its Build menu.
-
-Also
-• Button titles in Chinese on a Chinese IDE (locales/zh-CN.json); English elsewhere.
-• One new low-risk capability, events, used only for the settings-changed and file-opened events that keep the toolbar in step with Toolbar Buttons.
-• Toolbar icons keep a consistent 16 px visual size.
+How it works
+• OpenIDEA does not expose the progress of its own build task to plugins, so the plugin starts the build itself and reads its streaming output. Cargo counts compiled targets against the package total, Gradle counts tasks (with a dry-run total), Maven counts reactor modules.
+• The process:cargo, process:gradle and process:mvn permissions are optional; grant the one your project uses.
 '''
 categories = ["tools"]
 icon = "icons/plugin.svg"
@@ -26,6 +23,9 @@ activation = ["on-startup-finished", "on-event:settings-changed", "on-event:file
 
 [capabilities]
 required = ["ide.commands", "project.read", "events"]
+# Optional: only the build runner needs the tool it starts. Without the grant,
+# Build with Progress explains which permission to allow instead of failing.
+optional = ["process:cargo", "process:gradle", "process:mvn"]
 
 [[contributes.commands]]
 id = "open"
@@ -75,6 +75,19 @@ category = "New UI Buddy"
 icon = "icons/profile.svg"
 when = "projectOpen"
 
+[[contributes.commands]]
+id = "build-progress"
+title = "Build with Progress"
+category = "New UI Buddy"
+icon = "icons/build.svg"
+when = "projectOpen"
+
+[[contributes.commands]]
+id = "preview-progress"
+title = "Preview Progress Bar"
+category = "New UI Buddy"
+when = "projectOpen"
+
 [[contributes.menus]]
 menu = "mainToolbar"
 command = "open"
@@ -110,6 +123,11 @@ menu = "mainToolbar"
 command = "profile"
 when = "!plugin.thridhero.new-ui-buddy.hideProfile"
 
+[[contributes.menus]]
+menu = "mainToolbar"
+command = "build-progress"
+when = "!plugin.thridhero.new-ui-buddy.hideBuild"
+
 [contributes.settings]
 title = "New UI Buddy"
 
@@ -117,3 +135,19 @@ title = "New UI Buddy"
 id = "toolbar"
 title = "Toolbar Buttons"
 schema = "settings-toolbar.json"
+
+[[contributes.settings.pages]]
+id = "progress"
+title = "Progress Bar"
+schema = "settings-progress.json"
+
+# The themed build bar floats just above the status bar. It is not
+# interactive, so every click goes through to the IDE underneath.
+[[contributes.overlays]]
+id = "progress"
+web = "web/progress/index.html"
+width = 480
+height = 104
+anchor = "bottom-center"
+when = "plugin.thridhero.new-ui-buddy.progressVisible"
+interactive = false

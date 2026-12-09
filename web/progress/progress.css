@@ -1,0 +1,604 @@
+/* The build bar drawn over the workbench. The overlay frame is transparent:
+   only the card and its little stage show. Colours of the chrome come from the
+   IDE theme variables; each theme paints its own stage, like a tiny diorama. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  background: transparent;
+  overflow: hidden;
+}
+
+body {
+  font: 12px/1.25 var(--openidea-font-ui, system-ui, -apple-system, "Segoe UI", sans-serif);
+  color: var(--openidea-fg, #e6e8ec);
+  -webkit-font-smoothing: antialiased;
+}
+
+.card {
+  --p: 0;
+  --walk: 32px;
+  position: absolute;
+  inset: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 7px 11px 9px;
+  border-radius: 12px;
+  border: 1px solid var(--openidea-border, rgba(255, 255, 255, 0.14));
+  background: var(--openidea-bg-elevated, rgba(32, 36, 44, 0.97));
+  box-shadow:
+    0 10px 26px rgba(0, 0, 0, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  overflow: hidden;
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 14px;
+  font-size: 11px;
+  color: var(--openidea-fg-muted, #9aa2b1);
+}
+
+.label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--openidea-fg, #e6e8ec);
+}
+
+.pct {
+  flex: none;
+  font: 600 11px/1 var(--openidea-font-mono, ui-monospace, "Cascadia Mono", monospace);
+  font-variant-numeric: tabular-nums;
+  color: var(--openidea-fg-strong, #ffffff);
+  letter-spacing: 0.2px;
+}
+
+.card[data-percent="false"] .pct {
+  display: none;
+}
+
+.card[data-state="failed"] .label,
+.card[data-state="failed"] .pct {
+  color: var(--openidea-danger, #ff6b6b);
+}
+
+.card[data-state="done"] .pct {
+  color: var(--openidea-success, #57d38c);
+}
+
+.stage {
+  position: relative;
+  flex: 1;
+  min-height: 40px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #0b1120;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+
+/* Two frames of a shimmer while the denominator is still unknown. */
+.stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    100deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.14) 45%,
+    transparent 70%
+  );
+  transform: translateX(-100%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.card[data-unknown="true"] .stage::after {
+  opacity: 1;
+  animation: sweep 1.4s linear infinite;
+}
+
+/* A finished, failed or cancelled build has no unknown work left to shimmer. */
+.card[data-state="done"] .stage::after,
+.card[data-state="failed"] .stage::after,
+.card[data-state="cancelled"] .stage::after {
+  opacity: 0;
+  animation: none;
+}
+
+@keyframes sweep {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+.scene {
+  position: absolute;
+  inset: 0;
+  display: none;
+}
+
+.card[data-theme="mario"] .scene-mario,
+.card[data-theme="pacman"] .scene-pacman,
+.card[data-theme="cat"] .scene-cat {
+  display: block;
+}
+
+/* ── Mario ─────────────────────────────────────────────────────────────── */
+
+.scene-mario {
+  background: linear-gradient(#8ecdfa 0%, #c9e8ff 62%, #6cbd57 62%, #4b9a40 100%);
+}
+
+.sky,
+.ground {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.ground {
+  top: auto;
+  height: 12px;
+  background: #8c4f2c;
+  box-shadow:
+    inset 0 2px 0 #a8643a,
+    inset 0 0 0 1px rgba(60, 24, 8, 0.35);
+}
+
+.cloud {
+  position: absolute;
+  height: 6px;
+  border-radius: 4px;
+  background: #ffffff;
+  opacity: 0.92;
+}
+
+.cloud::before,
+.cloud::after {
+  content: "";
+  position: absolute;
+  bottom: 1px;
+  border-radius: 50%;
+  background: inherit;
+}
+
+.cloud::before {
+  left: 5px;
+  width: 10px;
+  height: 10px;
+}
+
+.cloud::after {
+  right: 4px;
+  width: 14px;
+  height: 14px;
+}
+
+.cloud-a {
+  left: 10%;
+  top: 14%;
+  width: 34px;
+}
+
+.cloud-b {
+  left: 48%;
+  top: 24%;
+  width: 26px;
+  opacity: 0.75;
+}
+
+.cloud-c {
+  left: 72%;
+  top: 11%;
+  width: 20px;
+  opacity: 0.6;
+}
+
+.bush {
+  position: absolute;
+  bottom: 12px;
+  width: 26px;
+  height: 11px;
+  border-radius: 9px 9px 2px 2px;
+  background: #3f8f39;
+  box-shadow: 0 2px 0 rgba(24, 70, 24, 0.35);
+}
+
+.bush-a {
+  left: 5%;
+}
+
+.bush-b {
+  right: 9%;
+  transform: scale(0.8);
+}
+
+/* The wall is the finished part of the build. */
+.brick-fill {
+  position: absolute;
+  left: 0;
+  bottom: 12px;
+  height: 20px;
+  width: calc(var(--p) * 100%);
+  background-color: #c1763f;
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 22px,
+      rgba(74, 32, 12, 0.5) 22px 24px
+    ),
+    repeating-linear-gradient(
+      0deg,
+      transparent 0 9px,
+      rgba(74, 32, 12, 0.42) 9px 10px
+    );
+  border-top: 2px solid rgba(255, 236, 200, 0.35);
+  transition: width 0.16s linear;
+}
+
+.flag {
+  position: absolute;
+  right: 9px;
+  bottom: 12px;
+  width: 2px;
+  height: 26px;
+  background: #e8e8e8;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12);
+}
+
+.flag i {
+  position: absolute;
+  left: 2px;
+  top: 1px;
+  width: 0;
+  height: 0;
+  border-left: 9px solid #2f8f3d;
+  border-top: 4px solid transparent;
+  border-bottom: 4px solid transparent;
+}
+
+.mario {
+  position: absolute;
+  bottom: 12px;
+  left: calc(var(--p) * (100% - var(--walk) - 6px));
+  width: var(--walk);
+  height: 40px;
+  transition: left 0.16s linear;
+  animation: bob 0.34s steps(2, jump-none) infinite;
+  filter: drop-shadow(1px 2px 0 rgba(0, 0, 0, 0.18));
+}
+
+.mario svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+@keyframes bob {
+  50% {
+    transform: translateY(-2px);
+  }
+}
+
+.leg {
+  transform-box: view-box;
+  transform-origin: 12px 25px;
+}
+
+.leg-a {
+  animation: step 0.34s steps(1, jump-none) infinite alternate;
+}
+
+.leg-b {
+  animation: step 0.34s steps(1, jump-none) infinite alternate-reverse;
+}
+
+@keyframes step {
+  to {
+    transform: translateX(2px) translateY(-1px);
+  }
+}
+
+/* ── Pac-Man ───────────────────────────────────────────────────────────── */
+
+.scene-pacman {
+  background:
+    radial-gradient(circle at 50% 130%, rgba(43, 66, 168, 0.35), transparent 60%),
+    #070a14;
+}
+
+.maze {
+  position: absolute;
+  inset: 5px 4px;
+  border: 2px solid #1f3fae;
+  border-radius: 10px;
+  opacity: 0.55;
+  box-shadow: inset 0 0 14px rgba(37, 72, 190, 0.45);
+}
+
+.dots {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  top: 50%;
+  height: 6px;
+  margin-top: -3px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #ffd9a0;
+  box-shadow: 0 0 4px rgba(255, 214, 150, 0.5);
+  transition:
+    opacity 0.14s linear,
+    transform 0.14s linear,
+    background 0.14s linear;
+}
+
+.dot.eaten {
+  background: #9a7742;
+  box-shadow: none;
+  opacity: 0.5;
+  transform: scale(0.62);
+}
+
+.pac {
+  position: absolute;
+  left: calc(var(--p) * (100% - var(--walk) - 8px));
+  top: 50%;
+  width: var(--walk);
+  height: var(--walk);
+  margin-top: calc(var(--walk) / -2);
+  transition: left 0.16s linear;
+  filter: drop-shadow(0 0 5px rgba(255, 210, 63, 0.35));
+}
+
+.jaw {
+  transform-box: view-box;
+  transform-origin: 20px 20px;
+}
+
+.jaw-up {
+  animation: chomp-up 0.24s ease-in-out infinite alternate;
+}
+
+.jaw-down {
+  animation: chomp-down 0.24s ease-in-out infinite alternate;
+}
+
+@keyframes chomp-up {
+  to {
+    transform: rotate(-19deg);
+  }
+}
+
+@keyframes chomp-down {
+  to {
+    transform: rotate(19deg);
+  }
+}
+
+.ghost {
+  position: absolute;
+  top: 50%;
+  width: 24px;
+  height: 27px;
+  margin-top: calc(var(--walk) / -2 + 1px);
+  transition: left 0.16s linear;
+  opacity: 0.95;
+  animation: float 1.6s ease-in-out infinite alternate;
+}
+
+.ghost-red {
+  left: calc(var(--p) * (100% - var(--walk) - 8px) - 36px);
+}
+
+.ghost-cyan {
+  left: calc(var(--p) * (100% - var(--walk) - 8px) - 68px);
+  animation-delay: -0.8s;
+}
+
+@keyframes float {
+  to {
+    transform: translateY(-3px);
+  }
+}
+
+/* ── Luo Xiaohei ───────────────────────────────────────────────────────── */
+
+.scene-cat {
+  background:
+    radial-gradient(circle at 78% 20%, rgba(126, 240, 198, 0.16), transparent 45%),
+    linear-gradient(#0a1220 0%, #132035 68%, #0d1a2a 100%);
+}
+
+.night {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.bamboo {
+  position: absolute;
+  bottom: -4px;
+  width: 4px;
+  height: 70%;
+  border-radius: 3px;
+  background: linear-gradient(#1d6b4d, #103c2c);
+  opacity: 0.55;
+}
+
+.bamboo::after {
+  content: "";
+  position: absolute;
+  left: -1px;
+  right: -1px;
+  top: 34%;
+  height: 1px;
+  background: rgba(0, 0, 0, 0.45);
+  box-shadow: 0 9px 0 rgba(0, 0, 0, 0.4);
+}
+
+.bamboo-left {
+  left: 7%;
+  transform: rotate(2deg);
+}
+
+.bamboo-right {
+  right: 9%;
+  height: 58%;
+  transform: rotate(-3deg);
+}
+
+.tail {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 4px;
+  width: 100%;
+  height: 26px;
+  overflow: visible;
+  /* The finished part of the run: the tail shows up to the cat. A clip keeps
+     the reveal exact whatever the path's length is. It is not transitioned:
+     Chromium does not finish transitions of a clip whose value comes from a
+     variable, and the progress messages already arrive several times a second. */
+  clip-path: inset(0 calc((1 - var(--p)) * 100%) 0 0);
+}
+
+.paws {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 2px;
+  height: 6px;
+  pointer-events: none;
+}
+
+.paw {
+  position: absolute;
+  bottom: 0;
+  width: 6px;
+  height: 4px;
+  border-radius: 3px 3px 2px 2px;
+  background: #7ef0c6;
+  opacity: 0;
+  transform: scale(0.6);
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
+}
+
+.paw.on {
+  opacity: 0.4;
+  transform: scale(1);
+}
+
+.cat {
+  position: absolute;
+  bottom: 0;
+  left: calc(var(--p) * (100% - 44px));
+  width: 40px;
+  height: 46px;
+  transition: left 0.16s linear;
+  animation: bob 0.9s ease-in-out infinite;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.45));
+}
+
+.cat svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.eyes {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: blink 5.2s infinite;
+}
+
+@keyframes blink {
+  0%,
+  94%,
+  100% {
+    transform: scaleY(1);
+  }
+  97% {
+    transform: scaleY(0.08);
+  }
+}
+
+/* ── Shared state ──────────────────────────────────────────────────────── */
+
+.card[data-state="done"] .mario,
+.card[data-state="done"] .cat {
+  animation: hop 0.42s ease-out 2;
+}
+
+.card[data-state="done"] .pac,
+.card[data-state="done"] .ghost {
+  animation: none;
+}
+
+.card[data-state="done"] .jaw-up {
+  animation: none;
+  transform: rotate(-8deg);
+}
+
+.card[data-state="done"] .jaw-down {
+  animation: none;
+  transform: rotate(8deg);
+}
+
+.card[data-state="done"] .brick-fill {
+  box-shadow: inset 0 0 0 1px rgba(255, 240, 200, 0.25);
+}
+
+.card[data-state="failed"] .scene,
+.card[data-state="cancelled"] .scene {
+  filter: grayscale(0.55) brightness(0.85);
+}
+
+.card[data-state="failed"] .mario,
+.card[data-state="failed"] .cat,
+.card[data-state="failed"] .pac,
+.card[data-state="failed"] .ghost,
+.card[data-state="cancelled"] .mario,
+.card[data-state="cancelled"] .cat,
+.card[data-state="cancelled"] .pac,
+.card[data-state="cancelled"] .ghost {
+  animation-play-state: paused;
+}
+
+@keyframes hop {
+  40% {
+    transform: translateY(-7px) rotate(-4deg);
+  }
+  70% {
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
